@@ -67,7 +67,10 @@ Known limit: with two comments around one token, or a block comment of several l
 ## Develop
 
 ```sh
-cargo test
+just fmt
+just check
+just test
+just extension  # builds the .vsix, needs Bun
 QMLFMT_CORPUS=/some/qml/folder cargo test --test corpus
 ```
 

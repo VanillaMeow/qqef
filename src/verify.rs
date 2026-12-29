@@ -85,8 +85,8 @@ mod tests {
 
     fn check(before: &str, after: &str) -> Result<(), String> {
         same_program(
-            &Source::parse(before).unwrap(),
-            &Source::parse(after).unwrap(),
+            &Source::parse(before).expect("Valid QML before"),
+            &Source::parse(after).expect("Valid QML after"),
         )
     }
 
@@ -96,7 +96,7 @@ mod tests {
             "Item { Text {} width: 1; onFoo: { a(); b() } id: x }",
             "Item {\n    id: x\n    width: 1\n    onFoo: {\n        a()\n        b()\n    }\n    Text {}\n}\n",
         )
-        .unwrap();
+        .expect("The same program");
     }
 
     #[test]

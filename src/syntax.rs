@@ -292,14 +292,14 @@ mod tests {
 
     #[test]
     fn comments_attach_to_neighbouring_tokens() {
-        let source =
-            Source::parse("Item { // open\n    // above\n    x: 1 // same\n}\n// end\n").unwrap();
+        let source = Source::parse("Item { // open\n    // above\n    x: 1 // same\n}\n// end\n")
+            .expect("Valid QML");
         let find = |text: &str| {
             source
                 .tokens
                 .iter()
                 .find(|t| source.token_text(t) == text)
-                .unwrap()
+                .expect("A matching token")
         };
         assert_eq!(comments(&source, &find("{").trailing), ["// open"]);
         assert_eq!(comments(&source, &find("x").leading), ["// above"]);
@@ -310,7 +310,7 @@ mod tests {
     #[test]
     fn comments_missing_from_the_tree_are_recovered() {
         let text = "Item { a: b\n /* one */ // two\n /* three */ ? 1 : 2 }";
-        let source = Source::parse(text).unwrap();
+        let source = Source::parse(text).expect("Valid QML");
         let mut found: Vec<_> = source.comments().map(|c| source.comment_text(c)).collect();
         found.sort_unstable();
         assert_eq!(found, ["/* one */", "/* three */", "// two"]);
@@ -318,7 +318,9 @@ mod tests {
 
     #[test]
     fn syntax_errors_have_a_position() {
-        let error = Source::parse("Item {\n    x: )\n}\n").err().unwrap();
+        let error = Source::parse("Item {\n    x: )\n}\n")
+            .err()
+            .expect("A syntax error");
         assert_eq!(error.line, 2);
     }
 }

@@ -12,3 +12,13 @@ keywords = ["qml", "formatter", "pyside6", "qt"]
 
 [tool.maturin]
 bindings = "bin"
+locked = true
+
+# Rebuild when any Rust file changes
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "Cargo.toml" },
+    { file = "Cargo.lock" },
+    { file = "src/**/*.rs" },
+]

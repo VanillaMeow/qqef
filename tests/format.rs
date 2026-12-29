@@ -1,8 +1,8 @@
 use qmlfmt::{FormatError, Options, Semicolons, format_source};
 
 fn format_with(input: &str, options: &Options) -> String {
-    let once = format_source(input, options).unwrap();
-    let twice = format_source(&once, options).unwrap();
+    let once = format_source(input, options).expect("Input formats");
+    let twice = format_source(&once, options).expect("Output formats again");
     assert_eq!(once, twice, "a second run changed the output");
     once
 }
@@ -526,6 +526,7 @@ fn line_endings_and_bom_survive() {
 
 #[test]
 fn syntax_errors_are_reported() {
-    let error = format_source("Item {\n  x: (\n}", &Options::default()).unwrap_err();
+    let error =
+        format_source("Item {\n  x: (\n}", &Options::default()).expect_err("A syntax error");
     assert!(matches!(error, FormatError::Syntax(_)));
 }

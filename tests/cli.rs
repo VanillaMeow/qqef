@@ -15,11 +15,11 @@ struct Run {
 }
 
 fn project(files: &[(&str, &str)]) -> TempDir {
-    let folder = tempfile::tempdir().unwrap();
+    let folder = tempfile::tempdir().expect("A temporary folder");
     for (name, text) in files {
         let path = folder.path().join(name);
-        fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(path, text).unwrap();
+        fs::create_dir_all(path.parent().expect("A parent folder")).expect("Create folder");
+        fs::write(path, text).expect("Write file");
     }
     folder
 }
@@ -32,14 +32,18 @@ fn run_with(folder: &Path, arguments: &[&str], input: &str) -> Run {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .unwrap();
+        .expect("Start qmlfmt");
     // Fails when the program exits without reading, which some tests expect.
-    let _ = child.stdin.take().unwrap().write_all(input.as_bytes());
-    let output = child.wait_with_output().unwrap();
+    let _ = child
+        .stdin
+        .take()
+        .expect("Piped stdin")
+        .write_all(input.as_bytes());
+    let output = child.wait_with_output().expect("Wait for qmlfmt");
     Run {
-        code: output.status.code().unwrap(),
-        out: String::from_utf8(output.stdout).unwrap(),
-        err: String::from_utf8(output.stderr).unwrap(),
+        code: output.status.code().expect("An exit code"),
+        out: String::from_utf8(output.stdout).expect("UTF-8 output"),
+        err: String::from_utf8(output.stderr).expect("UTF-8 errors"),
     }
 }
 
@@ -48,7 +52,7 @@ fn run(folder: &TempDir, arguments: &[&str]) -> Run {
 }
 
 fn read(folder: &TempDir, name: &str) -> String {
-    fs::read_to_string(folder.path().join(name)).unwrap()
+    fs::read_to_string(folder.path().join(name)).expect("Read file")
 }
 
 #[test]
@@ -159,7 +163,7 @@ fn broken_files_do_not_stop_the_others() {
         ("b.qml", UGLY),
         ("e.qml", ""),
     ]);
-    fs::write(folder.path().join("c.qml"), b"Item { x: \"\xff\" }").unwrap();
+    fs::write(folder.path().join("c.qml"), b"Item { x: \"\xff\" }").expect("Write file");
     let result = run(&folder, &["."]);
     assert_eq!(result.code, 2);
     assert!(result.err.contains("error: a.qml:2:"), "{}", result.err);
