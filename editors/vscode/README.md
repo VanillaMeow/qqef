@@ -10,7 +10,7 @@ It makes itself the default QML formatter. If your settings already name another
 
 ```json
 "[qml]": {
-    "editor.defaultFormatter": "LeahNeko.qmlfmt",
+    "editor.defaultFormatter": "VanillaMeow.qmlfmt",
     "editor.formatOnSave": true
 }
 ```

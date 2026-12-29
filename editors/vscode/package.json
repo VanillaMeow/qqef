@@ -3,7 +3,7 @@
   "displayName": "qmlfmt",
   "description": "Formats QML files with qmlfmt",
   "version": "0.1.0",
-  "publisher": "LeahNeko",
+  "publisher": "VanillaMeow",
   "private": true,
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Formatters"],
@@ -31,7 +31,7 @@
       }
     },
     "configurationDefaults": {
-      "[qml]": { "editor.defaultFormatter": "LeahNeko.qmlfmt" }
+      "[qml]": { "editor.defaultFormatter": "VanillaMeow.qmlfmt" }
     },
     "commands": [
       { "command": "qmlfmt.showLog", "title": "Show Log", "category": "qmlfmt" }
