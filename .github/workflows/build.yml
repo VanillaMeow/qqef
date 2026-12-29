@@ -32,6 +32,9 @@ jobs:
       - name: Checkout ref
         uses: actions/checkout@v7
 
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+
       - name: Check formatting and lints
         if: matrix.os == 'ubuntu-latest'
         run: |
@@ -96,6 +99,8 @@ jobs:
           target: ${{ matrix.target }}
           manylinux: ${{ matrix.manylinux || 'auto' }}
           args: --release --locked --out dist
+          # Released wheels are always built from scratch
+          sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
       # Runs the installed program, as the wheel has no Python module to import
       - name: Test wheel
