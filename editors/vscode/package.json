@@ -1,7 +1,7 @@
 {
-    "name": "qmlfmt",
-    "displayName": "qmlfmt",
-    "description": "Formats QML files with qmlfmt",
+    "name": "qqef",
+    "displayName": "qqef (QML formatter)",
+    "description": "Formats QML files with qqef",
     "version": "0.1.0",
     "publisher": "VanillaMeow",
     "private": true,
@@ -28,32 +28,32 @@
     "capabilities": {
         "untrustedWorkspaces": {
             "supported": false,
-            "description": "qmlfmt runs the formatter installed in the workspace."
+            "description": "qqef runs the formatter installed in the workspace."
         },
         "virtualWorkspaces": false
     },
     "contributes": {
         "configuration": {
-            "title": "qmlfmt",
+            "title": "qqef",
             "properties": {
-                "qmlfmt.path": {
+                "qqef.path": {
                     "type": "string",
                     "default": "",
                     "scope": "machine-overridable",
-                    "markdownDescription": "The qmlfmt program to run. `${workspaceFolder}` and `~` are expanded. When empty, the nearest `.venv` above the file is used, then `PATH`."
+                    "markdownDescription": "The qqef program to run. `${workspaceFolder}` and `~` are expanded. When empty, the nearest `.venv` above the file is used, then `PATH`."
                 }
             }
         },
         "configurationDefaults": {
             "[qml]": {
-                "editor.defaultFormatter": "VanillaMeow.qmlfmt"
+                "editor.defaultFormatter": "VanillaMeow.qqef"
             }
         },
         "commands": [
             {
-                "command": "qmlfmt.showLog",
+                "command": "qqef.showLog",
                 "title": "Show Log",
-                "category": "qmlfmt"
+                "category": "qqef"
             }
         ]
     },

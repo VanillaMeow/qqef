@@ -12,23 +12,23 @@ interface Result {
 
 const VENV_PROGRAM =
     process.platform === 'win32'
-        ? path.join('.venv', 'Scripts', 'qmlfmt.exe')
-        : path.join('.venv', 'bin', 'qmlfmt');
+        ? path.join('.venv', 'Scripts', 'qqef.exe')
+        : path.join('.venv', 'bin', 'qqef');
 
 let log: vscode.LogOutputChannel;
 let warnedAboutMissing = false;
 
 export function activate(context: vscode.ExtensionContext): void {
-    log = vscode.window.createOutputChannel('qmlfmt', { log: true });
+    log = vscode.window.createOutputChannel('qqef', { log: true });
 
     context.subscriptions.push(
         log,
-        vscode.commands.registerCommand('qmlfmt.showLog', () => log.show()),
+        vscode.commands.registerCommand('qqef.showLog', () => log.show()),
         // The pattern leaves out qmldir and .qmlproject files, which are often
         // given the QML language too
         vscode.languages.registerDocumentFormattingEditProvider(
             { language: 'qml', scheme: 'file', pattern: '**/*.qml' },
-            // The editor's own options are unused, as qmlfmt has its settings
+            // The editor's own options are unused, as qqef has its settings
             {
                 provideDocumentFormattingEdits: (document, _options, token) =>
                     format(document, token),
@@ -63,7 +63,7 @@ async function format(
             result.stderr.trim() || `${program} exited with ${result.code}`;
         log.error(message);
         vscode.window.setStatusBarMessage(
-            `$(warning) qmlfmt: ${firstLine(message)}`,
+            `$(warning) qqef: ${firstLine(message)}`,
             6000,
         );
         return [];
@@ -84,7 +84,7 @@ async function format(
 function findProgram(uri: vscode.Uri): string {
     const folder = vscode.workspace.getWorkspaceFolder(uri)?.uri.fsPath;
     const setting = vscode.workspace
-        .getConfiguration('qmlfmt', uri)
+        .getConfiguration('qqef', uri)
         .get('path', '')
         .trim();
 
@@ -111,7 +111,7 @@ function findProgram(uri: vscode.Uri): string {
         directory = path.dirname(directory);
     }
 
-    return 'qmlfmt';
+    return 'qqef';
 }
 
 function run(
@@ -163,15 +163,15 @@ async function reportStartFailure(
 
     const message =
         error.code === 'ENOENT'
-            ? `qmlfmt was not found (${program}). Add it to the project with "uv add --dev", or set qmlfmt.path.`
-            : `qmlfmt could not start: ${error.message}`;
+            ? `qqef was not found (${program}). Add it to the project with "uv add --dev", or set qqef.path.`
+            : `qqef could not start: ${error.message}`;
     const settings = 'Open Settings';
     if (
         (await vscode.window.showErrorMessage(message, settings)) === settings
     ) {
         await vscode.commands.executeCommand(
             'workbench.action.openSettings',
-            'qmlfmt.path',
+            'qqef.path',
         );
     }
 }

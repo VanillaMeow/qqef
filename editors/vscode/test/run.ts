@@ -6,13 +6,13 @@ import os from 'node:os';
 import path from 'node:path';
 
 const extension = path.dirname(import.meta.dirname);
-const program = path.resolve(extension, '../../target/debug/qmlfmt');
+const program = path.resolve(extension, '../../target/debug/qqef');
 if (!fs.existsSync(program)) {
     console.error(`${program} is missing, run cargo build`);
     process.exit(2);
 }
 
-const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'qmlfmt-vscode-'));
+const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'qqef-vscode-'));
 const workspace = path.join(temporary, 'workspace');
 const report = path.join(temporary, 'report.txt');
 
@@ -22,7 +22,7 @@ const settings = {
 };
 const files = {
     '.vscode/settings.json': JSON.stringify(settings),
-    'pyproject.toml': '[tool.qmlfmt]\nindent-width = 2\nexclude = ["vendor"]\n',
+    'pyproject.toml': '[tool.qqef]\nindent-width = 2\nexclude = ["vendor"]\n',
     'app/Warmup.qml': 'Item{x:1}',
     'app/Main.qml': 'Item{x:1}',
     'app/Dirty.qml': 'Item{x:1}',
@@ -38,7 +38,7 @@ for (const [name, text] of Object.entries(files)) {
     fs.writeFileSync(file, text);
 }
 fs.mkdirSync(path.join(workspace, '.venv/bin'), { recursive: true });
-fs.symlinkSync(program, path.join(workspace, '.venv/bin/qmlfmt'));
+fs.symlinkSync(program, path.join(workspace, '.venv/bin/qqef'));
 
 const result = spawnSync(
     process.env.VSCODE ?? 'code',
@@ -60,7 +60,7 @@ const result = spawnSync(
     {
         encoding: 'utf8',
         timeout: 90_000,
-        env: { ...process.env, QMLFMT_TEST_REPORT: report },
+        env: { ...process.env, QQEF_TEST_REPORT: report },
     },
 );
 

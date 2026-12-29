@@ -3,7 +3,7 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "qmlfmt"
+name = "qqef"
 description = "An opinionated QML formatter with sane line wrapping"
 readme = "README.md"
 requires-python = ">=3.9"

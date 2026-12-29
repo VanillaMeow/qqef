@@ -1,14 +1,14 @@
 //! Formats every QML file that ships with the installed Qt.
 //!
-//! `QMLFMT_CORPUS` adds more directories, separated by colons.
+//! `QQEF_CORPUS` adds more directories, separated by colons.
 
 use std::path::{Path, PathBuf};
 
-use qmlfmt::{Options, Semicolons, format_source};
+use qqef::{Options, Semicolons, format_source};
 use rayon::prelude::*;
 
 fn corpus() -> Vec<PathBuf> {
-    let extra = std::env::var("QMLFMT_CORPUS").unwrap_or_default();
+    let extra = std::env::var("QQEF_CORPUS").unwrap_or_default();
     std::iter::once("/usr/lib/qt6/qml")
         .chain(extra.split(':'))
         .filter(|root| Path::new(root).is_dir())

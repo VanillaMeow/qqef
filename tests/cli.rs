@@ -25,21 +25,21 @@ fn project(files: &[(&str, &str)]) -> TempDir {
 }
 
 fn run_with(folder: &Path, arguments: &[&str], input: &str) -> Run {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_qmlfmt"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_qqef"))
         .args(arguments)
         .current_dir(folder)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("Start qmlfmt");
+        .expect("Start qqef");
     // Fails when the program exits without reading, which some tests expect.
     let _ = child
         .stdin
         .take()
         .expect("Piped stdin")
         .write_all(input.as_bytes());
-    let output = child.wait_with_output().expect("Wait for qmlfmt");
+    let output = child.wait_with_output().expect("Wait for qqef");
     Run {
         code: output.status.code().expect("An exit code"),
         out: String::from_utf8(output.stdout).expect("UTF-8 output"),
@@ -95,7 +95,7 @@ fn ignored_files_are_skipped_unless_named() {
         (".gitignore", "build/\n"),
         (
             "pyproject.toml",
-            "[tool.qmlfmt]\nexclude = [\"vendor\", \"a/*.qml\"]\n",
+            "[tool.qqef]\nexclude = [\"vendor\", \"a/*.qml\"]\n",
         ),
         ("build/a.qml", UGLY),
         ("x/vendor/y/b.qml", UGLY),
@@ -128,7 +128,7 @@ fn check_and_diff_do_not_write() {
 
 #[test]
 fn standard_input() {
-    let folder = project(&[("sub/pyproject.toml", "[tool.qmlfmt]\nindent-width = 2\n")]);
+    let folder = project(&[("sub/pyproject.toml", "[tool.qqef]\nindent-width = 2\n")]);
     let result = run_with(folder.path(), &["-"], UGLY);
     assert_eq!((result.code, result.out.as_str()), (0, PRETTY));
     let arguments = ["-", "--stdin-filename", "sub/a.qml"];
@@ -145,7 +145,7 @@ fn standard_input() {
 
 #[test]
 fn excluded_standard_input_is_unchanged() {
-    let folder = project(&[("pyproject.toml", "[tool.qmlfmt]\nexclude = [\"vendor\"]\n")]);
+    let folder = project(&[("pyproject.toml", "[tool.qqef]\nexclude = [\"vendor\"]\n")]);
     for (name, expected) in [
         ("vendor/a.qml", UGLY),
         ("x/../vendor/a.qml", UGLY),
@@ -181,7 +181,7 @@ fn broken_files_do_not_stop_the_others() {
 fn settings_are_validated() {
     let folder = project(&[
         ("a.qml", UGLY),
-        ("pyproject.toml", "[tool.qmlfmt]\nline-lenght = 100\n"),
+        ("pyproject.toml", "[tool.qqef]\nline-lenght = 100\n"),
     ]);
     let result = run(&folder, &["."]);
     assert_eq!(result.code, 2);

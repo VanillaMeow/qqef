@@ -54,7 +54,7 @@ impl fmt::Display for FormatError {
             Self::Syntax(error) => error.fmt(f),
             Self::Changed(what) => write!(
                 f,
-                " not formatted, because the result would differ ({what}). This is a bug in qmlfmt"
+                " not formatted, because the result would differ ({what}). This is a bug in qqef"
             ),
         }
     }

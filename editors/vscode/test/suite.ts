@@ -81,7 +81,7 @@ const tests: Record<string, () => Promise<void>> = {
         assert.equal(edits?.length ?? 0, 0);
     },
     async 'a missing program does not block saving, and the setting is used'() {
-        const settings = vscode.workspace.getConfiguration('qmlfmt');
+        const settings = vscode.workspace.getConfiguration('qqef');
         const document = await open('app/Setting.qml');
 
         // biome-ignore lint/suspicious/noTemplateCurlyInString: VS Code's own syntax
@@ -90,7 +90,7 @@ const tests: Record<string, () => Promise<void>> = {
         assert.equal(onDisk('app/Setting.qml'), 'Item{x:1}\n');
 
         // biome-ignore lint/suspicious/noTemplateCurlyInString: VS Code's own syntax
-        await settings.update('path', '${workspaceFolder}/.venv/bin/qmlfmt');
+        await settings.update('path', '${workspaceFolder}/.venv/bin/qqef');
         await save(document);
         assert.equal(onDisk('app/Setting.qml'), PRETTY);
 
@@ -103,8 +103,8 @@ function messageOf(error: unknown): string {
 }
 
 export async function run(): Promise<void> {
-    const report = process.env.QMLFMT_TEST_REPORT;
-    assert.ok(report, 'QMLFMT_TEST_REPORT is not set');
+    const report = process.env.QQEF_TEST_REPORT;
+    assert.ok(report, 'QQEF_TEST_REPORT is not set');
     const lines: string[] = [];
     let failed = 0;
 

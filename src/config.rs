@@ -1,4 +1,4 @@
-//! `[tool.qmlfmt]` in `pyproject.toml`.
+//! `[tool.qqef]` in `pyproject.toml`.
 
 use std::path::{Path, PathBuf};
 
@@ -28,7 +28,7 @@ pub struct Config {
 }
 
 impl Config {
-    /// Settings from the nearest `pyproject.toml` with a `[tool.qmlfmt]` table,
+    /// Settings from the nearest `pyproject.toml` with a `[tool.qqef]` table,
     /// searching `directory` and its parents.
     pub fn find(directory: &Path) -> Result<Self> {
         for folder in directory.ancestors() {
@@ -41,7 +41,7 @@ impl Config {
                 let mut document: toml::Table = toml::from_str(&text)?;
                 let table = document
                     .get_mut("tool")
-                    .and_then(|tool| tool.as_table_mut()?.remove("qmlfmt"));
+                    .and_then(|tool| tool.as_table_mut()?.remove("qqef"));
                 table
                     .map(|table| Self::new(folder, table.try_into()?))
                     .transpose()

@@ -1,5 +1,5 @@
 [package]
-name = "qmlfmt"
+name = "qqef"
 version = "0.1.0"
 edition = "2024"
 description = "An opinionated QML formatter with sane line wrapping"

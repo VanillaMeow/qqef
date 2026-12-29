@@ -336,7 +336,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "qmlfmt"
+name = "qqef"
 version = "0.1.0"
 dependencies = [
  "anyhow",

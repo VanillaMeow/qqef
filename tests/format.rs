@@ -1,4 +1,4 @@
-use qmlfmt::{FormatError, Options, Semicolons, format_source};
+use qqef::{FormatError, Options, Semicolons, format_source};
 
 fn format_with(input: &str, options: &Options) -> String {
     let once = format_source(input, options).expect("Input formats");

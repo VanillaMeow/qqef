@@ -8,8 +8,8 @@ use clap::Parser;
 use rayon::prelude::*;
 use similar::TextDiff;
 
-use qmlfmt::config::Config;
-use qmlfmt::{files, format_source};
+use qqef::config::Config;
+use qqef::{files, format_source};
 
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
