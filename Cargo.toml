@@ -10,6 +10,8 @@ anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 globset = "0.4"
 ignore = "0.4"
+# Formats over 10% faster than with the system allocator
+mimalloc = { version = "0.1.52", default-features = false }
 rayon = "1"
 serde = { version = "1", features = ["derive"] }
 similar = "3"

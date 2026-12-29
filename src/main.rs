@@ -11,6 +11,9 @@ use similar::TextDiff;
 use qmlfmt::config::Config;
 use qmlfmt::{files, format_source};
 
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 /// Formats QML files.
 ///
 /// Exits with 1 if --check or --diff found changes, and with 2 on errors.
