@@ -163,7 +163,7 @@ async function reportStartFailure(
 
     const message =
         error.code === 'ENOENT'
-            ? `qqef was not found (${program}). Add it to the project with "uv add --dev", or set qqef.path.`
+            ? `qqef was not found (${program}). Add it to the project with "uv add --dev qqef", or set qqef.path.`
             : `qqef could not start: ${error.message}`;
     const settings = 'Open Settings';
     if (

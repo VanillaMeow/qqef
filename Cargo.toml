@@ -3,7 +3,14 @@ name = "qqef"
 version = "0.1.0"
 edition = "2024"
 description = "An opinionated QML formatter with sane line wrapping"
+license-file = "LICENSE"
+repository = "https://github.com/VanillaMeow/qqef"
 readme = "README.md"
+keywords = ["qml", "qt", "formatter", "pyside6"]
+categories = ["command-line-utilities", "development-tools"]
+# Building only needs the Rust sources. maturin adds pyproject.toml to its
+# sdist on its own
+include = ["/src", "/LICENSE", "/README.md"]
 
 [dependencies]
 anyhow = "1"

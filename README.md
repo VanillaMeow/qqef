@@ -15,11 +15,13 @@ palette.window:
 
 ## Install
 
-It is not on PyPI. Install it from a checkout, which needs a Rust toolchain:
-
 ```sh
-uv add --dev /path/to/qqef
+uv add --dev qqef
 ```
+
+Or run it once without installing it, with `uvx qqef`.
+
+PyPI has wheels for Linux x86_64 and aarch64 (manylinux 2.28), Windows x64, and macOS universal2. Other platforms build from the sdist, which needs a Rust toolchain and a C compiler.
 
 ## Use
 
@@ -35,7 +37,7 @@ Folders and globs skip hidden files and anything in `.gitignore`. A file you nam
 
 ## VS Code
 
-The extension is in [editors/vscode](editors/vscode/README.md).
+The extension is in [editors/vscode](https://github.com/VanillaMeow/qqef/tree/main/editors/vscode).
 
 ## Settings
 
@@ -75,3 +77,7 @@ QQEF_CORPUS=/some/qml/folder cargo test --test corpus
 ```
 
 The corpus test formats every QML file in `/usr/lib/qt6/qml` and in the folders you name, without writing to them.
+
+## Releases
+
+Pushing a `vX.Y.Z` tag that matches the version in `Cargo.toml` builds and tests the wheels and sdist, uploads them to PyPI, and attaches them to a GitHub release. The upload uses PyPI trusted publishing, so the repository stores no PyPI token.
