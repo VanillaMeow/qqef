@@ -22,10 +22,19 @@ A file with a syntax error is left alone, with a note in the status bar. Run "qm
 ## Install
 
 ```sh
-npm run package
+bun install
+bun run package
 code --install-extension qmlfmt-0.1.0.vsix
 ```
 
-## Test
+## Develop
 
-`npm test` starts the installed VS Code with an empty profile and needs a debug build of qmlfmt (`cargo build`).
+The source is TypeScript in `src`, and [Bun](https://bun.sh) bundles it into `dist/extension.js`.
+
+```sh
+bun run check  # types, Biome and Prettier
+bun run fmt    # fix and format
+bun run test
+```
+
+`bun run test` starts the installed VS Code with an empty profile and needs a debug build of qmlfmt (`cargo build`).

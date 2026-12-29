@@ -1,44 +1,76 @@
 {
-  "name": "qmlfmt",
-  "displayName": "qmlfmt",
-  "description": "Formats QML files with qmlfmt",
-  "version": "0.1.0",
-  "publisher": "VanillaMeow",
-  "private": true,
-  "engines": { "vscode": "^1.90.0" },
-  "categories": ["Formatters"],
-  "keywords": ["qml", "qt", "pyside6", "formatter"],
-  "main": "./extension.js",
-  "files": ["extension.js", "README.md"],
-  "activationEvents": ["onLanguage:qml"],
-  "capabilities": {
-    "untrustedWorkspaces": {
-      "supported": false,
-      "description": "qmlfmt runs the formatter installed in the workspace."
+    "name": "qmlfmt",
+    "displayName": "qmlfmt",
+    "description": "Formats QML files with qmlfmt",
+    "version": "0.1.0",
+    "publisher": "VanillaMeow",
+    "private": true,
+    "engines": {
+        "vscode": "^1.90.0"
     },
-    "virtualWorkspaces": false
-  },
-  "contributes": {
-    "configuration": {
-      "title": "qmlfmt",
-      "properties": {
-        "qmlfmt.path": {
-          "type": "string",
-          "default": "",
-          "scope": "machine-overridable",
-          "markdownDescription": "The qmlfmt program to run. `${workspaceFolder}` and `~` are expanded. When empty, the nearest `.venv` above the file is used, then `PATH`."
-        }
-      }
+    "categories": [
+        "Formatters"
+    ],
+    "keywords": [
+        "qml",
+        "qt",
+        "pyside6",
+        "formatter"
+    ],
+    "main": "./dist/extension.js",
+    "files": [
+        "dist/extension.js",
+        "README.md"
+    ],
+    "activationEvents": [
+        "onLanguage:qml"
+    ],
+    "capabilities": {
+        "untrustedWorkspaces": {
+            "supported": false,
+            "description": "qmlfmt runs the formatter installed in the workspace."
+        },
+        "virtualWorkspaces": false
     },
-    "configurationDefaults": {
-      "[qml]": { "editor.defaultFormatter": "VanillaMeow.qmlfmt" }
+    "contributes": {
+        "configuration": {
+            "title": "qmlfmt",
+            "properties": {
+                "qmlfmt.path": {
+                    "type": "string",
+                    "default": "",
+                    "scope": "machine-overridable",
+                    "markdownDescription": "The qmlfmt program to run. `${workspaceFolder}` and `~` are expanded. When empty, the nearest `.venv` above the file is used, then `PATH`."
+                }
+            }
+        },
+        "configurationDefaults": {
+            "[qml]": {
+                "editor.defaultFormatter": "VanillaMeow.qmlfmt"
+            }
+        },
+        "commands": [
+            {
+                "command": "qmlfmt.showLog",
+                "title": "Show Log",
+                "category": "qmlfmt"
+            }
+        ]
     },
-    "commands": [
-      { "command": "qmlfmt.showLog", "title": "Show Log", "category": "qmlfmt" }
-    ]
-  },
-  "scripts": {
-    "test": "node test/run.js",
-    "package": "npx --yes @vscode/vsce package --allow-missing-repository --skip-license"
-  }
+    "scripts": {
+        "build": "bun build src/extension.ts --outdir dist --target node --format cjs --external vscode",
+        "build:test": "bun build test/suite.ts --outdir dist/test --target node --format cjs --external vscode",
+        "check": "tsc && biome check && prettier --check .",
+        "fmt": "biome check --write && prettier --write .",
+        "test": "bun run build && bun run build:test && bun test/run.ts",
+        "package": "bun run build && vsce package --no-dependencies --allow-missing-repository --skip-license"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "^2.6.12",
+        "@types/node": "^20",
+        "@types/vscode": "~1.90.0",
+        "@vscode/vsce": "^4.1.1",
+        "prettier": "^3.10.3",
+        "typescript": "^7.1.2"
+    }
 }

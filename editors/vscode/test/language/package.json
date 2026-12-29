@@ -1,10 +1,20 @@
 {
-  "name": "qml-language",
-  "description": "Stands in for the Qt extension, which registers the QML language",
-  "publisher": "test",
-  "version": "0.0.0",
-  "engines": { "vscode": "^1.90.0" },
-  "contributes": {
-    "languages": [{ "id": "qml", "extensions": [".qml", ".qmlproject"] }]
-  }
+    "name": "qml-language",
+    "description": "Stands in for the Qt extension, which registers the QML language",
+    "publisher": "test",
+    "version": "0.0.0",
+    "engines": {
+        "vscode": "^1.90.0"
+    },
+    "contributes": {
+        "languages": [
+            {
+                "id": "qml",
+                "extensions": [
+                    ".qml",
+                    ".qmlproject"
+                ]
+            }
+        ]
+    }
 }

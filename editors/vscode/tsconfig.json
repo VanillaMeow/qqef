@@ -1,0 +1,22 @@
+{
+    "include": ["src", "test"],
+    "compilerOptions": {
+        // VS Code 1.90, the oldest supported version, runs Node 20
+        "lib": ["ES2023"],
+        "target": "ES2023",
+        "module": "ESNext",
+        "moduleDetection": "force",
+        "types": ["node"],
+
+        // Bundler mode
+        "moduleResolution": "bundler",
+        "allowImportingTsExtensions": true,
+        "verbatimModuleSyntax": true,
+        "noEmit": true,
+
+        // Best practices
+        "strict": true,
+        "skipLibCheck": true,
+        "noFallthroughCasesInSwitch": true
+    }
+}
