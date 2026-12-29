@@ -21,10 +21,10 @@ A file with a syntax error is left alone, with a note in the status bar. Run "qq
 
 ## Install
 
+The extension needs qqef itself, in the project or on `PATH`:
+
 ```sh
-bun install
-bun run package
-code --install-extension qqef-0.1.0.vsix
+uv add --dev qqef
 ```
 
 ## Develop
@@ -38,3 +38,11 @@ bun run test
 ```
 
 `bun run test` starts the installed VS Code with an empty profile and needs a debug build of qqef (`cargo build`).
+
+To install from source:
+
+```sh
+bun install
+bun run package
+code --install-extension qqef-0.1.0.vsix
+```

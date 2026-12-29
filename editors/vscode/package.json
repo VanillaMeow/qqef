@@ -4,6 +4,15 @@
     "description": "Formats QML files with qqef",
     "version": "0.1.0",
     "publisher": "VanillaMeow",
+    "license": "GPL-3.0-only",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/VanillaMeow/qqef.git",
+        "directory": "editors/vscode"
+    },
+    "bugs": {
+        "url": "https://github.com/VanillaMeow/qqef/issues"
+    },
     "private": true,
     "engines": {
         "vscode": "^1.90.0"
@@ -20,6 +29,7 @@
     "main": "./dist/extension.js",
     "files": [
         "dist/extension.js",
+        "LICENSE",
         "README.md"
     ],
     "activationEvents": [
@@ -63,7 +73,7 @@
         "check": "tsc && biome check && prettier --check .",
         "fmt": "biome check --write && prettier --write .",
         "test": "bun run build && bun run build:test && bun test/run.ts",
-        "package": "bun run build && vsce package --no-dependencies --allow-missing-repository --skip-license"
+        "package": "bun run build && cp ../../LICENSE LICENSE && vsce package --no-dependencies"
     },
     "devDependencies": {
         "@biomejs/biome": "^2.6.12",
