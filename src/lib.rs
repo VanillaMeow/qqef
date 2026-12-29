@@ -70,10 +70,14 @@ pub fn format_source(text: &str, options: &Options) -> Result<String, FormatErro
 
     let source = Source::parse(&body.replace("\r\n", "\n")).map_err(FormatError::Syntax)?;
     let mut out = format::format(&source, options);
-    let formatted = Source::parse(&out).map_err(|error| {
-        FormatError::Changed(format!("syntax error at {}:{}", error.line, error.column))
-    })?;
-    verify::same_program(&source, &formatted).map_err(FormatError::Changed)?;
+
+    // Identical text is the same program, and checking takes almost half the time
+    if out != source.text {
+        let formatted = Source::parse(&out).map_err(|error| {
+            FormatError::Changed(format!("syntax error at {}:{}", error.line, error.column))
+        })?;
+        verify::same_program(&source, &formatted).map_err(FormatError::Changed)?;
+    }
 
     if crlf {
         out = out.replace('\n', "\r\n");
