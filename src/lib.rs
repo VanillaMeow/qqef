@@ -1,6 +1,8 @@
 //! An opinionated QML formatter.
 
+pub mod config;
 pub mod doc;
+pub mod files;
 mod format;
 pub mod syntax;
 mod verify;

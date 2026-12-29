@@ -14,9 +14,38 @@ const FUNCTIONS: &[&str] = &[
 
 impl<'s> Formatter<'s> {
     pub(super) fn expr(&self, node: Node<'s>) -> Doc {
+        let (comments, doc) = self.expr_parts(node);
+        concat([comments, doc])
+    }
+
+    /// The comments before an expression, and the expression. They stay outside
+    /// its groups, so that a comment does not make it break.
+    fn expr_parts(&self, node: Node<'s>) -> (Doc, Doc) {
+        let token = self.source.first_token(node);
         if is_atom(node) {
-            return self.token(node);
+            return (self.leading(token), self.bare_token(node));
         }
+        if let Some(parts) = self.expressions.borrow().get(&node.id()) {
+            return parts.clone();
+        }
+        let parts = self.hoisted(node, || self.compound(node));
+        self.expressions
+            .borrow_mut()
+            .insert(node.id(), parts.clone());
+        parts
+    }
+
+    /// The comments before `node`, and what `format` makes of it without them.
+    fn hoisted(&self, node: Node<'s>, format: impl FnOnce() -> Doc) -> (Doc, Doc) {
+        let token = self.source.first_token(node);
+        let comments = self.leading(token);
+        let outer = self.comments_from.replace(token.start);
+        let doc = format();
+        self.comments_from.set(outer);
+        (comments, doc)
+    }
+
+    fn compound(&self, node: Node<'s>) -> Doc {
         let parts = children(node);
         match node.kind() {
             "binary_expression" => self.binary(node),
@@ -88,10 +117,10 @@ impl<'s> Formatter<'s> {
     /// An expression whose continuation lines need an indent of their own,
     /// such as the value of a `return` or one argument of several.
     pub(super) fn continued(&self, node: Node<'s>) -> Doc {
-        let doc = self.expr(node);
+        let (comments, doc) = self.expr_parts(node);
         let flush = matches!(node.kind(), "binary_expression" | "sequence_expression")
             || is_ternary_chain(node);
-        if flush { indent(doc) } else { doc }
+        concat([comments, if flush { indent(doc) } else { doc }])
     }
 
     /// The right side of `:`, `=` or `=>`, with the space before it.
@@ -116,7 +145,8 @@ impl<'s> Formatter<'s> {
             kind if FUNCTIONS.contains(&kind) => concat([text(" "), value]),
             // Not a group of its own, so a chain never moves without splitting.
             "ternary_expression" if is_ternary_chain(node) => {
-                group(indent(concat([line(), self.ternary_chain(node)])))
+                let (comments, chain) = self.hoisted(node, || self.ternary_chain(node));
+                group(indent(concat([line(), comments, chain])))
             }
             "binary_expression" | "ternary_expression" | "sequence_expression" => {
                 group(indent(concat([line(), value])))
@@ -155,6 +185,19 @@ impl<'s> Formatter<'s> {
         group(concat(docs))
     }
 
+    /// A line starting with `operator`. A comment after the operator was at the
+    /// end of the previous line, and still is once the operator moves down.
+    fn led_by(&self, operator: Node<'s>, operand: Node<'s>) -> Doc {
+        let (operator, comments) = self.split_trailing(operator);
+        concat([
+            comments,
+            line(),
+            operator,
+            text(" "),
+            self.continued(operand),
+        ])
+    }
+
     fn precedence(&self, node: Node<'s>) -> Precedence {
         let operator = node
             .child_by_field_name("operator")
@@ -183,14 +226,8 @@ impl<'s> Formatter<'s> {
         group(concat([
             self.continued(parts[0]),
             indent(concat([
-                line(),
-                self.token(parts[1]),
-                text(" "),
-                self.continued(parts[2]),
-                line(),
-                self.token(parts[3]),
-                text(" "),
-                self.continued(parts[4]),
+                self.led_by(parts[1], parts[2]),
+                self.led_by(parts[3], parts[4]),
             ])),
         ]))
     }
@@ -203,14 +240,10 @@ impl<'s> Formatter<'s> {
             let parts = children(current);
             docs.push(group(concat([
                 self.continued(parts[0]),
-                indent(concat([
-                    line(),
-                    self.token(parts[1]),
-                    text(" "),
-                    self.continued(parts[2]),
-                ])),
+                indent(self.led_by(parts[1], parts[2])),
             ])));
-            docs.extend([line(), self.token(parts[3]), text(" ")]);
+            let (colon, comments) = self.split_trailing(parts[3]);
+            docs.extend([comments, line(), colon, text(" ")]);
             current = parts[4];
             if current.kind() != "ternary_expression" {
                 docs.push(self.continued(current));

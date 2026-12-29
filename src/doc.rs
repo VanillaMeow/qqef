@@ -75,6 +75,11 @@ pub fn raw(text: impl Into<String>) -> Doc {
     Doc::new(Kind::Raw(text.into()), false, false)
 }
 
+/// Raw text that anything after it should go below.
+pub fn raw_end(text: impl Into<String>) -> Doc {
+    Doc::new(Kind::Raw(text.into()), false, true)
+}
+
 pub fn verbatim(text: impl Into<String>) -> Doc {
     Doc::new(Kind::Verbatim(text.into()), true, false)
 }
@@ -156,8 +161,6 @@ struct Printer<'d> {
     indent_width: usize,
     out: String,
     column: usize,
-    /// Indent of the current line.
-    line_indent: usize,
     /// Indent owed to the current line, written with its first text.
     pending_indent: Option<usize>,
     suffixes: Vec<&'d str>,
@@ -170,7 +173,6 @@ pub fn print(doc: &Doc, width: usize, indent_width: usize) -> String {
         indent_width,
         out: String::new(),
         column: 0,
-        line_indent: 0,
         pending_indent: Some(0),
         suffixes: Vec::new(),
         commands: vec![(0, Mode::Break, doc)],
@@ -266,7 +268,7 @@ impl<'d> Printer<'d> {
                 }
             }
         }
-        self.flush_suffixes();
+        self.flush_suffixes(0);
     }
 
     fn write(&mut self, text: &str) {
@@ -281,14 +283,15 @@ impl<'d> Printer<'d> {
         self.column += text.width();
     }
 
-    fn flush_suffixes(&mut self) {
+    /// Writes the comments that end this line. `next_indent` is for the next one.
+    fn flush_suffixes(&mut self, next_indent: usize) {
         for (i, suffix) in std::mem::take(&mut self.suffixes).into_iter().enumerate() {
             if i == 0 || suffix.is_empty() {
                 self.write(suffix);
             } else {
                 // A second comment on the line would become part of the first.
                 self.out.push('\n');
-                self.pending_indent = Some(self.line_indent);
+                self.pending_indent = Some(next_indent);
                 self.write(suffix.trim_start());
             }
         }
@@ -297,12 +300,11 @@ impl<'d> Printer<'d> {
     fn newline(&mut self, indent: usize) {
         if !self.suffixes.is_empty() {
             self.trim();
-            self.flush_suffixes();
+            self.flush_suffixes(indent);
         }
         self.trim();
         self.out.push('\n');
         self.column = indent;
-        self.line_indent = indent;
         self.pending_indent = Some(indent);
     }
 

@@ -1,6 +1,7 @@
 //! Parsing, and the table that ties every comment to a neighbouring token.
 
 use std::fmt;
+use std::ops::Range;
 
 use tree_sitter::{Node, Parser, Tree};
 
@@ -32,7 +33,7 @@ impl fmt::Display for SyntaxError {
 pub struct Comment {
     pub start: usize,
     pub end: usize,
-    /// Nothing but whitespace precedes it on its line.
+    /// Nothing else is on its lines.
     pub own_line: bool,
 }
 
@@ -76,7 +77,7 @@ impl Source {
             eof_comments: Vec::new(),
             tree,
         };
-        source.collect();
+        source.collect()?;
         Ok(source)
     }
 
@@ -128,7 +129,7 @@ impl Source {
         self.newlines_between(content, offset) >= 2
     }
 
-    fn collect(&mut self) {
+    fn collect(&mut self) -> Result<(), SyntaxError> {
         let mut spans = Vec::new();
         let mut comments = Vec::new();
         let mut stack = vec![self.tree.root_node()];
@@ -145,6 +146,7 @@ impl Source {
                 stack.extend(children.into_iter().rev());
             }
         }
+        self.recover_comments(&spans, &mut comments)?;
         comments.sort_by_key(|range| range.start);
 
         self.tokens = spans
@@ -163,11 +165,7 @@ impl Source {
                 next += 1;
             }
             let line_start = self.text[..range.start].rfind('\n').map_or(0, |at| at + 1);
-            let comment = Comment {
-                start: range.start,
-                end: range.end,
-                own_line: self.text[line_start..range.start].trim().is_empty(),
-            };
+            let starts_line = self.text[line_start..range.start].trim().is_empty();
             let following = comments
                 .get(i + 1)
                 .map_or(usize::MAX, |range| range.start)
@@ -184,6 +182,11 @@ impl Source {
                 });
                 same_line && (ends_line || (before_closer && !opener))
             };
+            let comment = Comment {
+                start: range.start,
+                end: range.end,
+                own_line: starts_line && ends_line,
+            };
             if trails {
                 self.tokens[next - 1].trailing.push(comment);
             } else if let Some(token) = self.tokens.get_mut(next) {
@@ -192,6 +195,58 @@ impl Source {
                 self.eof_comments.push(comment);
             }
         }
+        Ok(())
+    }
+
+    /// Finds comments that the grammar skips without a node, as it does before
+    /// the `?` of a ternary. Any other text missing from the tree is an error.
+    fn recover_comments(
+        &self,
+        tokens: &[Range<usize>],
+        comments: &mut Vec<Range<usize>>,
+    ) -> Result<(), SyntaxError> {
+        let mut known: Vec<_> = tokens.iter().chain(comments.iter()).cloned().collect();
+        known.push(self.text.len()..self.text.len());
+        known.sort_by_key(|range| range.start);
+        let mut at = 0;
+        for range in known {
+            while at < range.start {
+                let gap = &self.text[at..range.start];
+                let skipped = gap.len() - gap.trim_start().len();
+                at += skipped;
+                let rest = &gap[skipped..];
+                if rest.is_empty() {
+                    break;
+                }
+                let length = if rest.starts_with("//") {
+                    Some(rest.find('\n').unwrap_or(rest.len()))
+                } else if rest.starts_with("/*") {
+                    rest.find("*/").map(|end| end + 2)
+                } else {
+                    None
+                };
+                let Some(length) = length else {
+                    let before = &self.text[..at];
+                    let line_start = before.rfind('\n').map_or(0, |at| at + 1);
+                    return Err(SyntaxError {
+                        line: before.matches('\n').count() + 1,
+                        column: at - line_start + 1,
+                    });
+                };
+                comments.push(at..at + length);
+                at += length;
+            }
+            at = at.max(range.end);
+        }
+        Ok(())
+    }
+
+    /// Every comment, except those inside template strings.
+    pub fn comments(&self) -> impl Iterator<Item = &Comment> {
+        self.tokens
+            .iter()
+            .flat_map(|token| token.leading.iter().chain(&token.trailing))
+            .chain(&self.eof_comments)
     }
 
     fn token_text(&self, token: &Token) -> &str {
@@ -250,6 +305,15 @@ mod tests {
         assert_eq!(comments(&source, &find("x").leading), ["// above"]);
         assert_eq!(comments(&source, &find("1").trailing), ["// same"]);
         assert_eq!(comments(&source, &source.eof_comments), ["// end"]);
+    }
+
+    #[test]
+    fn comments_missing_from_the_tree_are_recovered() {
+        let text = "Item { a: b\n /* one */ // two\n /* three */ ? 1 : 2 }";
+        let source = Source::parse(text).unwrap();
+        let mut found: Vec<_> = source.comments().map(|c| source.comment_text(c)).collect();
+        found.sort_unstable();
+        assert_eq!(found, ["/* one */", "/* three */", "// two"]);
     }
 
     #[test]

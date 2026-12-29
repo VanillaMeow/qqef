@@ -425,6 +425,82 @@ g(/* none */)",
 }
 
 #[test]
+fn comments_above_do_not_break_what_follows() {
+    check_js(
+        "// why\na(1).b(2).c(3);\n// why\nd && e(\n // why\n f || g, h)",
+        "// why
+a(1).b(2).c(3)
+// why
+d
+    && e(
+        // why
+        f || g,
+        h
+    )",
+    );
+    check_member(
+        "x: // one\n // two\n a && b\ny:\n // three\n a ? b : c",
+        "x: // one
+    // two
+    a && b
+y:
+    // three
+    a ? b : c",
+    );
+}
+
+#[test]
+fn comments_in_ternaries() {
+    check_member(
+        "a: b /* one */ ? c : d\ne: b ? // two\n c : // three\n d\nf: b\n /* four */ ? c : d\ng: /* five */ a.b ? c : d ? e : f\nh: /* six */ a ? c : d ? e : f",
+        "a: b /* one */ ? c : d
+e:
+    b // two
+        ? c // three
+        : d
+f: b /* four */ ? c : d
+g: /* five */ a.b ? c : d ? e : f
+h: /* six */ a ? c : d ? e : f",
+    );
+}
+
+#[test]
+fn block_comments_of_several_lines() {
+    check_js(
+        "a();\n  /* one\n     two\n   three */\n  c()",
+        "a()
+/* one
+   two
+ three */
+c()",
+    );
+}
+
+#[test]
+fn block_comments_beside_code_are_untouched() {
+    check(
+        "import /* a\n b */ QtQuick\nItem { x: f(/* one\n two */ 1) }",
+        "import /* a\n b */ QtQuick\n\nItem {\n    x: f(/* one\n two */ 1)\n}\n",
+    );
+    check(
+        "Item {\n  x: 1 /* one\n two */\n  y: 2\n}",
+        "Item {\n    x: 1 /* one\n two */\n    y: 2\n}\n",
+    );
+}
+
+#[test]
+fn block_comments_before_a_closing_brace() {
+    check_member(
+        "Item { x: 1\n /* one\n two */ }",
+        "Item {
+    x: 1
+    /* one
+    two */
+}",
+    );
+}
+
+#[test]
 fn comments_around_else() {
     check_js(
         "if (a) { // yes\n b() } // done\n// otherwise\nelse { // no\n // nothing\n }",

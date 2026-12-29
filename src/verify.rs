@@ -64,17 +64,17 @@ fn collect(source: &Source, node: Node<'_>, out: &mut Vec<String>) {
 
 /// Comment texts without their indentation, sorted because members may move.
 fn comments(source: &Source) -> Vec<String> {
-    let mut stack = vec![source.root()];
-    let mut out = Vec::new();
-    while let Some(node) = stack.pop() {
-        if node.kind() == "comment" {
-            let lines: Vec<_> = source.slice(node).lines().map(str::trim).collect();
-            out.push(lines.join("\n"));
-        } else if !is_atom(node) {
-            let mut cursor = node.walk();
-            stack.extend(node.children(&mut cursor));
-        }
-    }
+    let mut out: Vec<_> = source
+        .comments()
+        .map(|comment| {
+            let lines: Vec<_> = source
+                .comment_text(comment)
+                .lines()
+                .map(str::trim)
+                .collect();
+            lines.join("\n")
+        })
+        .collect();
     out.sort();
     out
 }

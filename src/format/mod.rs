@@ -8,7 +8,8 @@ mod expr;
 mod js;
 pub mod qml;
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 
 use tree_sitter::Node;
 
@@ -24,6 +25,7 @@ pub fn format(source: &Source, options: &Options) -> String {
         source,
         options,
         comments_from: Cell::new(0),
+        expressions: RefCell::default(),
     };
     let doc = formatter.program(source.root());
     let mut out = doc::print(&doc, options.line_length, options.indent_width);
@@ -38,6 +40,9 @@ struct Formatter<'s> {
     /// Leading comments before this offset were already emitted by a
     /// `fmt: off` region.
     comments_from: Cell<usize>,
+    /// Finished expressions by node. Choosing a layout looks at the same
+    /// expression several times, which would multiply with nesting.
+    expressions: RefCell<HashMap<usize, (Doc, Doc)>>,
 }
 
 /// The part of a list that a separator is chosen for.
@@ -98,7 +103,7 @@ impl<'s> Formatter<'s> {
             if comment.own_line {
                 docs.push(freshline());
             }
-            docs.push(self.comment(comment));
+            docs.push(self.comment(comment, comment.own_line));
             let next = comments.get(i + 1).map_or(end, |next| next.start);
             docs.push(match self.source.newlines_between(comment.end, next) {
                 0 => text(" "),
@@ -114,23 +119,25 @@ impl<'s> Formatter<'s> {
             let body = self.source.comment_text(comment);
             if body.starts_with("//") {
                 line_suffix(format!(" {body}"))
+            } else if body.contains('\n') {
+                doc::raw_end(format!(" {body}"))
             } else {
-                raw(format!(" {body}"))
+                text(format!(" {body}"))
             }
         }))
     }
 
-    /// A comment that starts a line keeps its shape relative to its first line.
-    fn comment(&self, comment: &Comment) -> Doc {
+    /// A comment of several lines keeps its shape relative to its first line.
+    fn comment(&self, comment: &Comment, own_line: bool) -> Doc {
         let body = self.source.comment_text(comment);
         if !body.contains('\n') {
             return text(body);
         }
-        if !comment.own_line {
+        if !own_line {
             return raw(body);
         }
-        let line_start = self.line_start(comment.start);
-        let margin = self.source.text[line_start..comment.start].chars().count();
+        let line = &self.source.text[self.line_start(comment.start)..];
+        let margin = line.chars().take_while(|c| c.is_whitespace()).count();
         let mut docs = Vec::new();
         for (i, line) in body.lines().enumerate() {
             if i > 0 {
@@ -204,18 +211,23 @@ impl<'s> Formatter<'s> {
         }
     }
 
-    /// Comments at the end of a bracket, without a newline after the last one.
+    /// Comments with nothing after them in their list, each on its own line.
     fn closing_comments_doc(&self, comments: &[Comment]) -> Doc {
-        let Some((last, rest)) = comments.split_last() else {
-            return empty();
-        };
-        let last_doc = self.comment(last);
-        let last_doc = if self.source.comment_text(last).starts_with("//") {
-            concat([last_doc, line_suffix("")])
-        } else {
-            last_doc
-        };
-        concat([self.comments_before(rest, last.start), last_doc])
+        let mut docs = Vec::new();
+        for (i, comment) in comments.iter().enumerate() {
+            if i > 0 {
+                let blank = self.source.blank_before_offset(comment.start);
+                docs.push(if blank { blankline() } else { hardline() });
+            }
+            docs.push(self.comment(comment, true));
+        }
+        if comments
+            .last()
+            .is_some_and(|last| self.source.comment_text(last).starts_with("//"))
+        {
+            docs.push(line_suffix(""));
+        }
+        concat(docs)
     }
 
     /// Joins each item with the comma that follows it.
