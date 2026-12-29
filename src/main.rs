@@ -171,14 +171,19 @@ fn format_stdin(cli: &Cli, directory: &Path) -> Result<ExitCode> {
         .stdin_filename
         .as_deref()
         .unwrap_or(Path::new("<stdin>"));
-    let path = directory.join(name);
+    let path = files::normalize(&directory.join(name));
     let config = Config::find(path.parent().unwrap_or(directory))?;
     let mut before = String::new();
     std::io::stdin()
         .read_to_string(&mut before)
         .context("cannot read standard input")?;
-    let after = format_source(&before, &config.options)
-        .map_err(|error| anyhow::anyhow!("{}:{error}", name.display()))?;
+    // Editors send whatever is open, which does not mean it was chosen.
+    let after = if config.excludes(&path) {
+        before.clone()
+    } else {
+        format_source(&before, &config.options)
+            .map_err(|error| anyhow::anyhow!("{}:{error}", name.display()))?
+    };
 
     let changed = before != after;
     let mut out = std::io::stdout().lock();

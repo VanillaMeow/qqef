@@ -62,7 +62,7 @@ fn fixed_part(glob: &Path) -> PathBuf {
 }
 
 /// Removes `.` and `..` without touching the disk, since globs may not exist on it.
-fn normalize(path: &Path) -> PathBuf {
+pub fn normalize(path: &Path) -> PathBuf {
     let mut out = PathBuf::new();
     for part in path.components() {
         match part {

@@ -140,6 +140,19 @@ fn standard_input() {
 }
 
 #[test]
+fn excluded_standard_input_is_unchanged() {
+    let folder = project(&[("pyproject.toml", "[tool.qmlfmt]\nexclude = [\"vendor\"]\n")]);
+    for (name, expected) in [
+        ("vendor/a.qml", UGLY),
+        ("x/../vendor/a.qml", UGLY),
+        ("a.qml", PRETTY),
+    ] {
+        let result = run_with(folder.path(), &["-", "--stdin-filename", name], UGLY);
+        assert_eq!((result.code, result.out.as_str()), (0, expected), "{name}");
+    }
+}
+
+#[test]
 fn broken_files_do_not_stop_the_others() {
     let folder = project(&[
         ("a.qml", "Item {\n  x: )\n}"),

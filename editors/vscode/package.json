@@ -1,0 +1,44 @@
+{
+  "name": "qmlfmt",
+  "displayName": "qmlfmt",
+  "description": "Formats QML files with qmlfmt",
+  "version": "0.1.0",
+  "publisher": "LeahNeko",
+  "private": true,
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Formatters"],
+  "keywords": ["qml", "qt", "pyside6", "formatter"],
+  "main": "./extension.js",
+  "files": ["extension.js", "README.md"],
+  "activationEvents": ["onLanguage:qml"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "qmlfmt runs the formatter installed in the workspace."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "configuration": {
+      "title": "qmlfmt",
+      "properties": {
+        "qmlfmt.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "The qmlfmt program to run. `${workspaceFolder}` and `~` are expanded. When empty, the nearest `.venv` above the file is used, then `PATH`."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[qml]": { "editor.defaultFormatter": "LeahNeko.qmlfmt" }
+    },
+    "commands": [
+      { "command": "qmlfmt.showLog", "title": "Show Log", "category": "qmlfmt" }
+    ]
+  },
+  "scripts": {
+    "test": "node test/run.js",
+    "package": "npx --yes @vscode/vsce package --allow-missing-repository --skip-license"
+  }
+}

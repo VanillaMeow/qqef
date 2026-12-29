@@ -31,7 +31,11 @@ uv run qmlfmt --diff             # show what would change
 uv run qmlfmt - --stdin-filename src/Main.qml < src/Main.qml
 ```
 
-Folders and globs skip hidden files and anything in `.gitignore`. A file you name is always formatted. Errors exit with 2, and a file with a syntax error is reported and left alone.
+Folders and globs skip hidden files and anything in `.gitignore`. A file you name is always formatted. Input from `-` comes back unchanged if `exclude` covers its `--stdin-filename`, so editors can send any open file. Errors exit with 2, and a file with a syntax error is reported and left alone.
+
+## VS Code
+
+The extension is in [editors/vscode](editors/vscode/README.md).
 
 ## Settings
 
