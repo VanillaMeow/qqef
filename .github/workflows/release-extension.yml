@@ -1,0 +1,113 @@
+name: Release VS Code extension
+
+# Pushing an `ext-vX.Y.Z` tag packages the VS Code extension, publishes
+# it to the VS Code Marketplace and attaches it to a GitHub release
+
+on:
+  push:
+    tags:
+      - 'ext-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  # Forks skip this job, and with it every job after it
+  package:
+    name: Check and package
+    if: github.repository == 'VanillaMeow/qqef'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: editors/vscode
+    steps:
+      - name: Checkout ref
+        uses: actions/checkout@v7
+
+      # The Marketplace never accepts the same version twice
+      - name: Check tag matches extension version
+        run: |
+          extension_version="$(jq -r .version package.json)"
+          if [ "ext-v$extension_version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $extension_version" >&2
+            exit 1
+          fi
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Check and package
+        run: |
+          bun install --frozen-lockfile
+          bun run check
+          bun run package
+
+      - name: Upload extension
+        uses: actions/upload-artifact@v7
+        with:
+          path: editors/vscode/*.vsix
+          archive: false
+          if-no-files-found: error
+
+  marketplace:
+    name: Publish to VS Code Marketplace
+    needs: package
+    runs-on: ubuntu-latest
+    # Must match the environment in the Marketplace's trusted publishing policy
+    environment:
+      name: marketplace
+      url: https://marketplace.visualstudio.com/items?itemName=VanillaMeow.qqef
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout ref
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Download extension
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+          # Extensions are zip files; keep them as they are
+          skip-decompress: true
+
+      # Trusted publishing: the Marketplace accepts this workflow's OIDC token,
+      # so no access token is stored in the repository
+      - name: Upload to VS Code Marketplace
+        working-directory: editors/vscode
+        run: |
+          bun install --frozen-lockfile
+          node_modules/.bin/vsce publish --oidc --packagePath "$GITHUB_WORKSPACE"/dist/*.vsix
+
+  github-release:
+    name: Publish GitHub release
+    needs: marketplace
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download extension
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+          # Extensions are zip files; keep them as they are
+          skip-decompress: true
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: qqef for VS Code (${{ github.ref_name }})
+          # Keep the formatter's release as the latest one
+          make_latest: false
+          files: dist/*
+          fail_on_unmatched_files: true

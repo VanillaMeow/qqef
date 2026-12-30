@@ -81,3 +81,5 @@ The corpus test formats every QML file in `/usr/lib/qt6/qml` and in the folders 
 ## Releases
 
 Pushing a `vX.Y.Z` tag that matches the version in `Cargo.toml` builds and tests the wheels and sdist, uploads them to PyPI, and attaches them to a GitHub release. The upload uses PyPI trusted publishing, so the repository stores no PyPI token.
+
+The VS Code extension has its own version, in `editors/vscode/package.json`. Pushing a matching `ext-vX.Y.Z` tag publishes it to the VS Code Marketplace, also without a stored token.
