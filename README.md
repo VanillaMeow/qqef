@@ -39,7 +39,7 @@ Folders and globs skip hidden files and anything in `.gitignore`. A file you nam
 
 ## VS Code
 
-The extension is in [editors/vscode](https://github.com/VanillaMeow/qqef/tree/main/editors/vscode).
+Install [qqef from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=VanillaMeow.qqef). Its source is in [editors/vscode](https://github.com/VanillaMeow/qqef/tree/main/editors/vscode).
 
 ## Settings
 

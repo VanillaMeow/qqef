@@ -44,5 +44,5 @@ To install from source:
 ```sh
 bun install
 bun run package
-code --install-extension qqef-0.1.0.vsix
+code --install-extension qqef-0.1.1.vsix
 ```
