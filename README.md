@@ -1,3 +1,5 @@
+![qqef, the (Q)Cute QML Exceptional Formatter](https://raw.githubusercontent.com/VanillaMeow/qqef/main/assets/banner.png)
+
 # qqef
 
 The (Q)Cute QML Exceptional Formatter, for PySide6 and other Qt projects. It works like `ruff format`: one command, few settings, no surprises.
